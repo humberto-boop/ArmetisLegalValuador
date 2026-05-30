@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ARMETIS · Pitch Hackathon</title>
+<style>
+  :root{--bg:#0a0a0b;--ink:#ECEAE5;--muted:#8b8a85;--gold:#C9A45C;--green:#7cc491;--line:rgba(255,255,255,.10);
+    --font:"Helvetica Neue",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;height:100vh}
+  body::after{content:"";position:fixed;inset:0;z-index:0;opacity:.05;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .slide{position:fixed;inset:0;display:none;flex-direction:column;justify-content:center;
+    padding:8vh 9vw;z-index:1;background:radial-gradient(1100px 520px at 78% -8%,#1b1b1d 0,#0a0a0b 60%)}
+  .slide.on{display:flex}
+  .kick{font-size:14px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:28px;font-weight:600}
+  h1{font-size:clamp(40px,7vw,92px);font-weight:600;letter-spacing:-2.5px;line-height:.95}
+  h2{font-size:clamp(30px,4.6vw,56px);font-weight:600;letter-spacing:-1.5px;line-height:1.02;margin-bottom:30px}
+  .sub{font-size:clamp(18px,2vw,26px);color:var(--muted);margin-top:18px}
+  .tag{font-size:clamp(18px,2.1vw,26px);color:var(--gold);font-style:italic;margin-top:26px}
+  ul{list-style:none;max-width:1000px}
+  li{font-size:clamp(17px,1.9vw,23px);padding:13px 0;padding-left:34px;position:relative;line-height:1.4}
+  li::before{content:"—";position:absolute;left:0;color:var(--gold)}
+  li b{color:var(--ink)}
+  .cards{display:flex;gap:24px;margin-top:36px;flex-wrap:wrap}
+  .card{flex:1;min-width:320px;background:linear-gradient(152deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+    border:1px solid var(--line);border-radius:18px;padding:24px 28px}
+  .card .n{color:var(--gold);font-weight:600;font-size:17px;letter-spacing:.5px}
+  .card .a{color:var(--muted);font-size:16px;margin:8px 0 4px}
+  .card .b{font-size:26px;font-weight:600}
+  .foot{position:fixed;bottom:26px;left:0;right:0;z-index:3;display:flex;justify-content:center;align-items:center;gap:22px;color:var(--muted);font-size:13px}
+  .foot button{background:transparent;border:1px solid var(--line);color:var(--ink);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
+  .brand{position:fixed;top:26px;left:9vw;z-index:3;font-size:13px;color:var(--muted);letter-spacing:1px}
+  .brand b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="brand"><b>ARMETIS</b> · Music IP</div>
+
+<section class="slide on">
+  <div class="kick">✶ Hackathon Legal · Lawgic</div>
+  <h1>ARMETIS</h1>
+  <div class="sub">Rating &amp; Valuación de Catálogo Musical</div>
+  <div class="tag">“El catálogo no es una playlist. Es un activo — y lo calificamos.”</div>
+</section>
+
+<section class="slide">
+  <div class="kick">El problema</div>
+  <h2>El valor de un catálogo es invisible.</h2>
+  <ul>
+    <li>Los catálogos musicales son <b>activos</b> que se compran y venden (Queen $1.27 B; Hipgnosis &gt; $4 B).</li>
+    <li>Pero su valor es <b>opaco</b> — y depende de una <b>higiene jurídica</b> que nadie mide.</li>
+    <li>El artista no sabe cuánto vale su catálogo, cuánto pierde en regalías, ni qué riesgos legales corre.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kick">La solución</div>
+  <h2>Diagnóstico legal + valuación + plan.</h2>
+  <div class="tag" style="margin-top:0;margin-bottom:24px">Spotify dice cuánto <i>suena</i>; el derecho, cuánto es <i>tuyo y vendible</i>.</div>
+  <ul>
+    <li>Buscas al artista en <b>Spotify (en vivo)</b> → catálogo canción por canción.</li>
+    <li>Cargas <b>Spotify for Artists + estado de distribuidora + label copy</b> → datos reales.</li>
+    <li>Salida: <b>valor de mercado + mapa de riesgos + semáforo de clearance + plan de acción</b>.</li>
+    <li>Dos vistas: <b>catálogo</b> (portafolio) y <b>canción</b> (due diligence).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kick">El criterio de valuación</div>
+  <h2>Calibrado con datos reales. Método de mercado.</h2>
+  <ul>
+    <li>Valor = <b>regalía neta anual × múltiplo</b> (nuevo 3–6× · establecido 8–14× · legendario 18–30×).</li>
+    <li>Tarifa real calibrada con 2 artistas y 2 distribuidoras: <b>≈ $0.0013 USD/stream</b>.</li>
+    <li>El <b>riesgo legal = dinero real no cobrado</b> + descuento que aplica un comprador.</li>
+  </ul>
+  <div class="cards">
+    <div class="card"><div class="n">IKONIKO · 10.2M streams</div><div class="a">Regalía real $17,615 USD/año</div><div class="b" style="color:var(--gold)">→ $1.6M – $2.6M MXN</div></div>
+    <div class="card"><div class="n">MONDARKO · 1.3M streams</div><div class="a">Regalía real $276 USD/año</div><div class="b">→ $15k – $26k MXN</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kick">El valor</div>
+  <h2>El motor de diagnóstico de un despacho de PI musical.</h2>
+  <ul>
+    <li><b>Artista:</b> claridad de cuánto vale su catálogo y un plan para crecerlo.</li>
+    <li><b>Despacho (Armetis):</b> la 1ª reunión se vuelve una <b>lista de servicios justificada</b> — registros INDAUTOR, máster, reserva, marca, SACM.</li>
+    <li><b>Inversionista / sello:</b> due diligence antes de comprar o dar un adelanto.</li>
+  </ul>
+  <div class="tag" style="margin-top:32px">Mercado opaco → transparencia + rigor legal. Único en México que une finanzas y derecho de PI musical.</div>
+</section>
+
+<div class="foot">
+  <button onclick="go(-1)">‹</button>
+  <span id="ctr">1 / 5</span>
+  <button onclick="go(1)">›</button>
+  <span style="margin-left:18px;opacity:.6">← → para navegar</span>
+</div>
+<script>
+  let i=0; const S=document.querySelectorAll('.slide');
+  function show(){ S.forEach((s,k)=>s.classList.toggle('on',k===i)); document.getElementById('ctr').textContent=(i+1)+' / '+S.length; }
+  function go(d){ i=Math.max(0,Math.min(S.length-1,i+d)); show(); }
+  document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key===' ')go(1); if(e.key==='ArrowLeft')go(-1); });
+  document.addEventListener('click',e=>{ if(e.target.tagName!=='BUTTON') go(1); });
+</script>
+</body>
+</html>

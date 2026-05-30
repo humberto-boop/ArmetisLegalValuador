@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARMETIS · Rating &amp; Valuación de Catálogo</title>
+<style>
+  :root{
+    --bg:#0a0a0b; --ink:#ECEAE5; --ink2:#c8c6c0; --muted:#84837e; --line:rgba(255,255,255,.10);
+    --glass:linear-gradient(152deg,rgba(255,255,255,.068),rgba(255,255,255,.014));
+    --glass2:linear-gradient(152deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
+    --accent:#D9D2C7;
+    --green:#7cc491; --amber:#d8bd74; --orange:#cf975f; --red:#d0716a;
+    --font:"Helvetica Neue",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;
+       -webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:radial-gradient(1100px 520px at 78% -8%,#1b1b1d 0,#0a0a0b 60%);}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:.05;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  a{color:var(--accent)}
+  .ast{display:inline-block;color:var(--accent)}
+
+  header{display:flex;align-items:center;gap:14px;padding:18px 30px;position:sticky;top:0;z-index:30;
+         background:rgba(10,10,11,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  header img{height:26px;opacity:.95}
+  header .brand{font-weight:600;letter-spacing:.2px;font-size:15px}
+  header nav{margin-left:auto;display:flex;gap:24px;font-size:12.5px;color:var(--muted)}
+  header nav span{cursor:default}
+  .badge{font-size:11.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);
+         display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.03)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  .dot.live{background:var(--green);box-shadow:0 0 9px var(--green)}
+  .dot.mock{background:var(--amber);box-shadow:0 0 9px var(--amber)}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 30px 90px}
+  /* HERO */
+  .hero{padding:54px 0 26px}
+  .kicker{font-size:12px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:18px}
+  .hero h1{font-size:clamp(34px,5.4vw,72px);font-weight:600;letter-spacing:-2.2px;line-height:.98;margin:0}
+  .hero h1 .dim{color:#6f6e69}
+  .hero p{color:var(--ink2);max-width:560px;margin:18px 0 0;font-size:15px}
+
+  .searchbar{display:flex;gap:9px;margin:26px 0 18px;flex-wrap:wrap}
+  .searchbar input{flex:1;min-width:240px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);
+         padding:14px 17px;border-radius:14px;font-size:15px;font-family:var(--font)}
+  .searchbar input::placeholder{color:#6c6b66}
+  .btn{background:var(--ink);color:#141414;border:0;font-weight:600;padding:13px 20px;border-radius:999px;cursor:pointer;
+       font-size:13.5px;font-family:var(--font);transition:.15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--accent)}
+
+  /* SUMMARY sticky */
+  .summary{position:sticky;top:72px;z-index:20;display:flex;gap:20px;align-items:center;
+           background:var(--glass2);border:1px solid var(--line);border-radius:22px;padding:18px 22px;margin-bottom:20px;
+           backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 26px 60px -28px rgba(0,0,0,.7)}
+  .grade{font-size:52px;font-weight:600;line-height:.85;letter-spacing:-2px}
+  .grade small{display:block;font-size:9px;letter-spacing:2.5px;color:var(--muted);font-weight:500;margin-top:7px}
+  .sumval{border-left:1px solid var(--line);padding-left:20px}
+  .sumval .lbl{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+  .sumval .big{font-size:27px;font-weight:600;letter-spacing:-.6px;font-variant-numeric:tabular-nums;margin-top:3px}
+  .sumval .rng{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+  .sumgauges{margin-left:auto;display:flex;gap:16px;min-width:300px}
+  .gauge{flex:1}
+  .gauge .gl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+  .gauge .bar{height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
+  .gauge .fill{height:100%;border-radius:6px;transition:width .5s}
+
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:22px 24px;margin-bottom:20px;
+        backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 24px 50px -26px rgba(0,0,0,.6);position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:40%;height:1px;
+        background:linear-gradient(90deg,rgba(255,255,255,.16),transparent)}
+  .card h2{margin:0 0 4px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .card h2 .n{color:var(--accent);font-weight:600}
+  .card .ttl{font-size:21px;font-weight:600;letter-spacing:-.6px;margin:0 0 12px}
+  .card .hint{color:var(--muted);font-size:12.5px;margin:0 0 16px;max-width:680px}
+
+  .row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+  .artisthead{display:flex;align-items:center;gap:14px;flex:1;min-width:260px}
+  .avatar{width:64px;height:64px;border-radius:16px;object-fit:cover;background:#1a1a1c;display:flex;
+          align-items:center;justify-content:center;font-size:26px;font-weight:600;color:var(--accent);border:1px solid var(--line)}
+  .artisthead .nm{font-size:20px;font-weight:600;line-height:1.1;letter-spacing:-.4px}
+  .artisthead .gn{color:var(--muted);font-size:12px;text-transform:capitalize}
+  label{font-size:12px;color:var(--muted)}
+  .field label{display:block;margin-bottom:6px}
+  .field input,.field select{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);
+          padding:11px 13px;border-radius:11px;font-size:14px;font-family:var(--font);font-variant-numeric:tabular-nums}
+  .uploads{display:flex;gap:10px;flex-wrap:wrap}
+  .uplabel{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--line);background:rgba(255,255,255,.025);
+           padding:11px 15px;border-radius:13px;cursor:pointer;font-size:12.5px;color:var(--ink2);transition:.15s}
+  .uplabel:hover{border-color:var(--accent);color:var(--ink)}
+  .uplabel input{display:none}
+  #upStatus{font-size:12px;color:var(--ink2);margin-top:10px;min-height:16px}
+
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+  table{border-collapse:collapse;width:100%;min-width:940px;font-size:13px}
+  thead th{background:rgba(255,255,255,.035);color:var(--muted);font-weight:500;text-align:left;padding:12px 11px;
+           font-size:10px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+  tbody td{padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:rgba(255,255,255,.025)}
+  .song .t{font-weight:600;letter-spacing:-.2px}
+  .song .p{font-size:11px;color:var(--muted)}
+  .cot{margin-top:6px}
+  .cot summary{cursor:pointer;color:var(--accent);font-size:10.5px;letter-spacing:.5px;list-style:none}
+  .cot summary::-webkit-details-marker{display:none}
+  .cotgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;max-width:440px}
+  .cotgrid label{display:flex;flex-direction:column;font-size:10px;color:var(--muted);gap:3px}
+  .cotgrid input[type=text]{width:100%}
+  .cotgrid label.ck{flex-direction:row;align-items:center;grid-column:1/3;gap:7px}
+  .tag{font-size:9px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--accent);margin-left:7px;letter-spacing:.5px}
+  td input[type=number]{width:60px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);
+         padding:6px 8px;border-radius:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+  td input[type=text]{width:110px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);
+         padding:6px 8px;border-radius:8px;font-size:12px;font-family:var(--font)}
+  td input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+  .mini{width:74px!important;font-size:11px!important}
+  .center{text-align:center}
+
+  .legalgrid{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-end}
+  .toggle{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13.5px;color:var(--ink2)}
+  .toggle input{width:17px;height:17px;accent-color:var(--accent)}
+  .clases input{width:170px}
+
+  .planitem{display:flex;gap:14px;padding:14px 15px;border:1px solid var(--line);border-radius:15px;margin-bottom:10px;
+            background:rgba(255,255,255,.022)}
+  .planitem .rank{font-weight:600;color:var(--accent);min-width:18px;font-size:15px}
+  .planitem .svc{font-weight:600;font-size:14.5px;letter-spacing:-.2px}
+  .planitem .fr{font-size:9.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+  .planitem .desc{font-size:12px;color:var(--muted);margin-top:3px}
+  .planitem .impact{margin-left:auto;text-align:right;min-width:120px}
+  .planitem .up{color:var(--green);font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+  .planitem .ar{font-size:10.5px;color:var(--muted)}
+  .planempty{color:var(--green);text-align:center;padding:14px}
+
+  details.card summary{cursor:pointer;color:var(--muted);font-size:12.5px;list-style:none}
+  details.card summary::-webkit-details-marker{display:none}
+  .knobgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .method{font-size:12px;color:var(--muted)}
+  .method code{background:rgba(255,255,255,.06);padding:1px 6px;border-radius:5px;color:var(--ink2)}
+  .disclaimer{margin-top:14px;font-size:11px;color:#65645f;border-top:1px solid var(--line);padding-top:12px}
+  @media print{ header,.searchbar,.uploads,details.card{display:none!important} body{background:#fff;color:#111} .card,.summary{background:#fff;border-color:#ccc;box-shadow:none} body::before,body::after{display:none} }
+  @media(max-width:760px){ .summary{flex-wrap:wrap} .sumgauges{margin-left:0;width:100%} .knobgrid{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<header>
+  <img src="armetis_logo.png" alt="" onerror="this.style.display='none'"/>
+  <div class="brand">Armetis <span style="color:var(--muted);font-weight:400">· Music IP</span></div>
+  <nav><a href="/" style="color:var(--ink);text-decoration:none">Catálogo del artista</a><a href="/song.html" style="color:var(--muted);text-decoration:none">Evaluación por canción</a></nav>
+  <div class="badge"><span id="srcDot" class="dot"></span><span id="srcTxt">…</span></div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="kicker"><span class="ast">✶</span> Rating &amp; Valuación de catálogo musical</div>
+    <h1>El catálogo no es una playlist.<br/><span class="dim">Es un activo — y lo calificamos.</span></h1>
+    <p>Spotify dice cuánto <i>suena</i> un artista. El derecho dice cuánto es <i>suyo y vendible</i>. Aquí se unen: due diligence de propiedad intelectual, canción por canción, con rating y plan.</p>
+  </section>
+
+  <div class="searchbar">
+    <input id="q" placeholder="Pega la URL de Spotify del artista (open.spotify.com/artist/…) o su nombre" value="Mondarko"
+           onkeydown="if(event.key==='Enter')fetchArtist()"/>
+    <button class="btn" onclick="fetchArtist()">Traer de Spotify ↗</button>
+    <button class="btn ghost" onclick="setScenario('sucio')">▼ Sucio</button>
+    <button class="btn ghost" onclick="setScenario('limpio')">▲ Grado inversión</button>
+    <button class="btn ghost" onclick="window.print()">Exportar ⤓</button>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary">
+    <div class="grade"><span id="grade" style="color:var(--muted)">—</span><small>RATING</small></div>
+    <div class="sumval">
+      <div class="lbl">Valor estimado del catálogo</div>
+      <div class="big" id="valCentral">—</div>
+      <div class="rng" id="valRange">—</div>
+    </div>
+    <div class="sumgauges">
+      <div class="gauge"><div class="gl"><span>Financiero</span><span id="finT">—</span></div><div class="bar"><div class="fill" id="finBar" style="background:var(--ink);width:0"></div></div></div>
+      <div class="gauge"><div class="gl"><span>Jurídico</span><span id="legT">—</span></div><div class="bar"><div class="fill" id="legBar" style="background:var(--accent);width:0"></div></div></div>
+    </div>
+  </div>
+
+  <!-- ARTIST + UPLOADS -->
+  <div class="card">
+    <h2><span class="n">01</span> Artista &amp; datos</h2>
+    <div class="row">
+      <div class="artisthead">
+        <div id="avatar" class="avatar">✶</div>
+        <div><div id="aname" class="nm">—</div><div id="agenres" class="gn">—</div></div>
+      </div>
+      <div class="field"><label>Oyentes mensuales ✎ (de la página de Spotify)</label>
+        <input type="number" id="monthly" min="0" step="1000" oninput="recalc()" placeholder="ej. 1795" style="width:150px"/>
+        <div class="hint" style="font-size:10.5px;margin-top:3px">Tecléalo → rating preliminar al instante. Sube datos para el real.</div></div>
+      <div style="flex:1;min-width:240px">
+        <label style="display:block;margin-bottom:8px">Cargar datos del artista</label>
+        <div class="uploads">
+          <label class="uplabel">📈 Spotify for Artists<input type="file" accept=".csv" onchange="handleUpload('spotify',this)"/></label>
+          <label class="uplabel">🏦 Estado distribuidora<input type="file" accept=".csv,.pdf" onchange="handleUpload('distro',this)"/></label>
+        </div>
+        <div class="hint" style="margin-top:7px;font-size:11px">SACM e INDAUTOR los <b>investigamos nosotros</b> (no se suben aquí) → se marcan como riesgo si faltan.</div>
+        <div id="upStatus"></div>
+      </div>
+    </div>
+    <div id="liveNote" class="hint" style="margin:14px 0 0"></div>
+  </div>
+
+  <!-- CATALOG -->
+  <div class="card">
+    <h2><span class="n">02</span> Catálogo · estatus jurídico por obra</h2>
+    <div class="ttl">Lo que Spotify no sabe.</div>
+    <p class="hint">Las canciones llegan de Spotify (los <i>performers</i> marcan colaboraciones). Tú confirmas con el cliente lo que no está en el streaming: registro, splits, editora y fonograma.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Canción</th><th class="center">INDAUTOR</th><th class="center">Split firmado</th>
+          <th class="center">% autoral</th><th>Editora</th><th class="center">% fonograma</th><th>IPI · ISWC</th>
+        </tr></thead>
+        <tbody id="catBody"><tr><td colspan="8" class="center" style="padding:26px;color:var(--muted)">Buscando catálogo…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ARTIST-LEVEL -->
+  <div class="card">
+    <h2><span class="n">03</span> Marca e identidad</h2>
+    <div class="legalgrid">
+      <label class="toggle"><input type="checkbox" id="reserva" onchange="recalc()"/> Reserva de Derechos del nombre artístico</label>
+      <label class="toggle"><input type="checkbox" id="marca" onchange="recalc()"/> Registro de marca (IMPI)</label>
+      <div class="field clases"><label>Clases de marca (Niza)</label><input type="text" id="clases" placeholder="ej. 41, 9, 25" oninput="recalc()"/></div>
+      <label class="toggle"><input type="checkbox" id="sacm" onchange="recalc()"/> Alta en SACM</label>
+      <label class="toggle"><input type="checkbox" id="productor" onchange="recalc()"/> Contratos con productores</label>
+      <label class="toggle"><input type="checkbox" id="compositor" onchange="recalc()"/> Licencias de compositores (si no compuso)</label>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="card">
+    <h2><span class="n">04</span> Plan de acción</h2>
+    <div class="ttl">De grado especulativo a grado inversión.</div>
+    <p class="hint">Cada acción <b>cierra un riesgo legal</b> y por eso <b>sube el valor estimado</b> del catálogo: un comprador/inversionista deja de castigarlo por ese riesgo. El monto a la derecha es <b>cuánto sube el valor</b> al cerrar ese hueco. Ordenado por impacto.</p>
+    <div id="plan"></div>
+  </div>
+
+  <details class="card">
+    <summary>✶ Supuestos del modelo financiero</summary>
+    <div class="knobgrid">
+      <div class="field"><label>Streams / oyente · mes</label><input type="number" id="spl" value="5" step="0.5" oninput="recalc()"/></div>
+      <div class="field"><label>USD por stream (neto · calibrado real)</label><input type="number" id="rate" value="0.0013" step="0.0001" oninput="recalc()"/></div>
+      <div class="field"><label>Múltiplo (× regalía anual)</label><input type="number" id="mult" value="4" step="0.5" oninput="recalc()"/></div>
+      <div class="field"><label>Tipo de cambio MXN/USD</label><input type="number" id="fx" value="18.5" step="0.1" oninput="recalc()"/></div>
+    </div>
+  </details>
+
+  <details class="card method">
+    <summary>✶ Metodología (transparente)</summary>
+    <p style="margin-top:12px">· <b>Valor nominal</b> = oyentes·mes × streams/oyente × 12 × <code>USD/stream</code> × <code>múltiplo</code>.<br/>
+       · <b>Score jurídico</b> = ponderado del catálogo: INDAUTOR (22) · fonogramas (20) · splits (18) · editora (12) · reserva (10) · marca (10) · SACM (8).<br/>
+       · <b>Factor legal</b> 0.45 → 1.30. <b>Valor ajustado</b> = nominal × factor × tipo de cambio. · <b>Rating</b> = 45% financiero + 55% jurídico → AAA…D.</p>
+    <div class="disclaimer">Estimación orientativa para asesoría — <b>no es avalúo formal</b> ni recomendación de inversión. Supuestos editables. © Armetis Legal.</div>
+  </details>
+</div>
+
+<script>
+let ARTIST=null, SONGS=[], TREND=0, BOTTOMUP_USD=0;
+const FACTORS={ obras:20, fono:16, splits:16, editora:10, reserva:8, marca:8, sacm:6, productor:8, compositor:8 };
+const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const fmtMXN=v=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(v||0);
+const fmtUSD=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v||0);
+const fmtN=v=>new Intl.NumberFormat('es-MX').format(Math.round(v||0));
+function SAMPLE_CATALOG(name){return [
+  {name:'No Te Esperaba',performers:[name],collab:false,album:'Sencillo'},
+  {name:'Mea Culpa',performers:[name,'Fato'],collab:true,album:'Álbum I'},
+  {name:'Niebla en Llamas',performers:[name],collab:false,album:'Álbum I'},
+  {name:'Flow Malandro',performers:[name,'Josel Bartol'],collab:true,album:'Sencillo'},
+  {name:'Arráncame el Alma',performers:[name],collab:false,album:'Álbum I'},
+];}
+
+// ---------- canciones ----------
+function buildSongs(catalog){
+  SONGS=(catalog||[]).map(c=>({
+    name:c.name, performers:c.performers||[], collab:!!c.collab, album:c.album||'', release:c.release_date||'', earn:0,
+    indautor:false, splitSigned:!c.collab, splitPct:c.collab?Math.round(100/Math.max((c.performers||[]).length,1)):100,
+    editora:'', propia:false, fonoPct:100, ipi:'', iswc:'', isrc:'',
+    compositores:'', productor:'', masterOwner:'', musicos:'', musicReleases:false
+  }));
+}
+function setSong(i,f,v){ SONGS[i][f]=v; recalc(); }
+function renderTable(){
+  const b=document.getElementById('catBody');
+  if(!SONGS.length){ b.innerHTML='<tr><td colspan="8" class="center" style="padding:26px;color:var(--muted)">Sin catálogo. Busca un artista.</td></tr>'; return; }
+  b.innerHTML=SONGS.map((s,i)=>`
+    <tr>
+      <td class="center" style="color:var(--muted)">${i+1}</td>
+      <td class="song"><div class="t">${s.name}${s.collab?'<span class="tag">COLAB</span>':''}</div><div class="p">${s.collab?s.performers.join(', ')+' · ':''}${s.release?'Lanzada '+s.release:'<span style="color:var(--amber)">sin fecha</span>'}${s.earn>0?' · <span style="color:var(--accent)">'+fmtUSD(s.earn)+'/año real</span>':''}</div>
+        <details class="cot"><summary>＋ cadena de título · evaluación de la obra</summary><div class="cotgrid">
+          <label>Compositor(es) / letrista<input type="text" value="${s.compositores||''}" oninput="setSong(${i},'compositores',this.value)" placeholder="del artista/SACM — Spotify no lo da por API"></label>
+          <label>Productor(es)<input type="text" value="${s.productor||''}" oninput="setSong(${i},'productor',this.value)"></label>
+          <label>Dueño del fonograma (máster)<input type="text" value="${s.masterOwner||''}" oninput="setSong(${i},'masterOwner',this.value)"></label>
+          <label>Músicos de sesión<input type="text" value="${s.musicos||''}" oninput="setSong(${i},'musicos',this.value)"></label>
+          <label class="ck"><input type="checkbox" ${s.musicReleases?'checked':''} onchange="setSong(${i},'musicReleases',this.checked)"> Releases/cesiones firmadas con los músicos</label>
+        </div></details></td>
+      <td class="center"><input type="checkbox" ${s.indautor?'checked':''} onchange="setSong(${i},'indautor',this.checked)"></td>
+      <td class="center"><input type="checkbox" ${s.splitSigned?'checked':''} onchange="setSong(${i},'splitSigned',this.checked)"></td>
+      <td class="center"><input type="number" min="0" max="100" value="${s.splitPct}" onchange="setSong(${i},'splitPct',+this.value)"></td>
+      <td><input type="text" placeholder="editora…" value="${s.editora}" oninput="setSong(${i},'editora',this.value)">
+          <label class="p" style="display:block;margin-top:3px"><input type="checkbox" ${s.propia?'checked':''} onchange="setSong(${i},'propia',this.checked)" style="width:13px;height:13px"> propia</label></td>
+      <td class="center"><input type="number" min="0" max="100" value="${s.fonoPct}" onchange="setSong(${i},'fonoPct',+this.value)"></td>
+      <td><input type="text" class="mini" placeholder="IPI" value="${s.ipi}" oninput="setSong(${i},'ipi',this.value)">
+          <input type="text" class="mini" placeholder="ISWC" value="${s.iswc}" oninput="setSong(${i},'iswc',this.value)">
+          ${s.isrc?`<div class="p" style="margin-top:3px">ISRC ${s.isrc}</div>`:''}</td>
+    </tr>`).join('');
+}
+
+// ---------- scoring ----------
+const editoraOk=s=>s.propia||(s.editora||'').trim().length>0;
+function songScores(songs){
+  if(!songs.length) return {obras:0,fono:0,splits:0,editora:0};
+  const n=songs.length, avg=f=>songs.reduce((a,s)=>a+f(s),0)/n;
+  return { obras:avg(s=>s.indautor?100:0), fono:avg(s=>Math.max(0,Math.min(100,s.fonoPct))),
+           splits:avg(s=>(!s.collab||s.splitSigned)?100:0), editora:avg(s=>editoraOk(s)?100:0) };
+}
+function artistFlags(){ return {
+  reserva:document.getElementById('reserva').checked?100:0,
+  marca:document.getElementById('marca').checked?100:0,
+  sacm:document.getElementById('sacm').checked?100:0,
+  productor:document.getElementById('productor').checked?100:0,
+  compositor:document.getElementById('compositor').checked?100:0 }; }
+function legalScore(songs,f){ const ss=songScores(songs);
+  return (ss.obras*FACTORS.obras+ss.fono*FACTORS.fono+ss.splits*FACTORS.splits+ss.editora*FACTORS.editora
+        +f.reserva*FACTORS.reserva+f.marca*FACTORS.marca+f.sacm*FACTORS.sacm
+        +f.productor*FACTORS.productor+f.compositor*FACTORS.compositor)/100; }
+function num(id){ return +document.getElementById(id).value||0; }
+function nominalUSD(){ if(BOTTOMUP_USD>0) return BOTTOMUP_USD*num('mult'); return num('monthly')*num('spl')*12*num('rate')*num('mult'); }
+function legalFactor(s){ return 0.45+(s/100)*0.85; }
+function financialScore(){ const m=num('monthly'); return Math.round(Math.min(Math.log10(Math.max(m,1))/6.7*100,100)); }
+function gradeFromComposite(c){ for(const [t,g] of [[90,'AAA'],[80,'AA'],[70,'A'],[60,'BBB'],[50,'BB'],[40,'B'],[30,'CCC'],[20,'CC'],[10,'C'],[0,'D']]) if(c>=t) return g; return 'D'; }
+function gradeColor(g){ if(['AAA','AA'].includes(g))return'var(--green)'; if(['A','BBB'].includes(g))return'var(--accent)'; if(['BB','B'].includes(g))return'var(--amber)'; if(['CCC','CC'].includes(g))return'var(--orange)'; return'var(--red)'; }
+
+function recalc(){
+  const flags=artistFlags(), ls=legalScore(SONGS,flags), lf=legalFactor(ls), fx=num('fx');
+  const nom=nominalUSD(), adjMXN=nom*lf*fx, fs=financialScore();
+  const hasBasis=nom>0;
+  const comp=Math.round(0.45*fs+0.55*ls), grade=hasBasis?gradeFromComposite(comp):'—';
+  const tb=Math.max(-0.4,Math.min(0.4,TREND));
+  const low=adjMXN*(0.82+0.10*tb), high=adjMXN*(1.10+0.85*(fs/100))*(1+tb);
+  const gEl=document.getElementById('grade'); gEl.textContent=grade; gEl.style.color=hasBasis?gradeColor(grade):'var(--muted)';
+  document.getElementById('valCentral').textContent=hasBasis?fmtMXN(adjMXN):'—';
+  const modo = BOTTOMUP_USD>0 ? '✓ con regalías REALES (distribuidora)' : '≈ estimación preliminar (solo oyentes) — sube datos para afinar';
+  document.getElementById('valRange').textContent=hasBasis?`${modo} · nominal ${fmtMXN(nom*fx)} × factor legal ${lf.toFixed(2)}`:'Escribe los oyentes mensuales (o sube datos) para estimar el valor.';
+  document.getElementById('finT').textContent=hasBasis?fs+'/100':'—';
+  document.getElementById('legT').textContent=Math.round(ls)+'/100';
+  document.getElementById('finBar').style.width=(hasBasis?fs:0)+'%';
+  document.getElementById('legBar').style.width=Math.round(ls)+'%';
+  renderPlan(ls,adjMXN,fx);
+}
+
+// ---------- plan ----------
+function renderPlan(ls,adjMXN,fx){
+  const flags=artistFlags(), items=[];
+  const uplift=mut=>nominalUSD()*legalFactor(mut())*fx-adjMXN;
+  const nReg=SONGS.filter(s=>!s.indautor).length;
+  if(nReg) items.push({fr:'II · Protección y registro',svc:`Registrar ${nReg} obra(s) ante INDAUTOR`,risk:'Titularidad / plagio',desc:'Sin registro no hay prueba de autoría. Caso Horacio Palencia: su registro previo (2012) fue lo ÚNICO que lo salvó del juicio por «Mi Razón de Ser».',up:uplift(()=>legalScore(SONGS.map(s=>({...s,indautor:true})),flags))});
+  const nSplit=SONGS.filter(s=>s.collab&&!s.splitSigned).length;
+  if(nSplit) items.push({fr:'III · Arquitectura contractual',svc:`Firmar ${nSplit} split autoral`,risk:'Conflicto entre coautores',desc:'Sin split firmado las regalías se congelan y un colaborador puede reclamar la obra.',up:uplift(()=>legalScore(SONGS.map(s=>({...s,splitSigned:true})),flags))});
+  const nEd=SONGS.filter(s=>!editoraOk(s)).length;
+  if(nEd) items.push({fr:'III · Arquitectura contractual',svc:`Definir editora / administración en ${nEd} obra(s)`,risk:'Regalías autorales sin maximizar',desc:'La editora NO es obligatoria por ley (SACM recauda para el autor), pero es la estructura estándar para cobrar regalías autorales PLENAS: sync, mecánicas digitales e internacional. Sin ella, se deja dinero en la mesa.',up:uplift(()=>legalScore(SONGS.map(s=>({...s,propia:true})),flags))});
+  const nFono=SONGS.filter(s=>s.fonoPct<100).length;
+  if(nFono) items.push({fr:'III · Arquitectura contractual',svc:`Aclarar titularidad de fonograma en ${nFono} obra(s)`,risk:'Cadena de título rota',desc:'Sin cesión del máster no puedes venderlo ni licenciarlo a un tercero.',up:uplift(()=>legalScore(SONGS.map(s=>({...s,fonoPct:100})),flags))});
+  if(!flags.compositor) items.push({fr:'III · Arquitectura contractual',svc:'Licencias de los compositores',risk:'Uso no autorizado',desc:'Si no compusiste, sin licencia del compositor usas la obra sin derecho — demanda potencial.',up:uplift(()=>legalScore(SONGS,{...flags,compositor:100}))});
+  if(!flags.productor) items.push({fr:'III · Arquitectura contractual',svc:'Contratos con productores',risk:'Disputa sobre el fonograma',desc:'Sin contrato, el productor puede reclamar la titularidad del máster.',up:uplift(()=>legalScore(SONGS,{...flags,productor:100}))});
+  if(!flags.reserva) items.push({fr:'II · Protección y registro',svc:'Reserva de Derechos al Uso Exclusivo del nombre',risk:'Sin uso exclusivo del nombre artístico',desc:'La Reserva (INDAUTOR) otorga el uso EXCLUSIVO del nombre artístico o de la agrupación. Sin ella no se garantiza esa exclusividad y un tercero podría obtenerla primero. (Régimen distinto de la marca.)',up:uplift(()=>legalScore(SONGS,{...flags,reserva:100}))});
+  if(!flags.marca) items.push({fr:'II · Protección y registro',svc:'Registro de marca ante IMPI (clase 41)',risk:'Sin protección comercial de la marca',desc:'El registro de marca (IMPI), típicamente en clase 41 —servicios de entretenimiento—, protege el uso COMERCIAL del nombre. Es distinto de la Reserva: marca = comercio; reserva = nombre artístico.',up:uplift(()=>legalScore(SONGS,{...flags,marca:100}))});
+  const nGC=SONGS.filter(s=>!s.iswc&&!s.ipi).length;
+  if(!flags.sacm||nGC) items.push({fr:'II · Protección y registro',svc:flags.sacm?`Registrar ${nGC} obra(s) en SACM (IPI/ISWC)`:'Alta y registro de obras en SACM',risk:'Sin gestión colectiva — regalías no cobradas',desc:`Sin IPI/ISWC en SACM no se cobran regalías de comunicación y ejecución pública (radio, TV, plataformas, eventos).${nGC?' '+nGC+' obra(s) sin código.':''}`,up:uplift(()=>legalScore(SONGS,{...flags,sacm:100}))});
+  items.sort((a,b)=>b.up-a.up);
+  const noBasis=adjMXN<=0;
+  const host=document.getElementById('plan');
+  if(!items.length){ host.innerHTML='<div class="planempty">✶ Catálogo en grado inversión: higiene jurídica completa, riesgo legal mínimo.</div>'; return; }
+  host.innerHTML=items.map((it,i)=>`<div class="planitem"><div class="rank">${i+1}</div>
+      <div style="flex:1"><div class="fr">${it.fr}</div><div class="svc">${it.svc}</div>
+        <div style="color:var(--red);font-size:11.5px;margin-top:4px">⚠ Riesgo: ${it.risk}</div>
+        <div class="desc">${it.desc}</div></div>
+      <div class="impact"><div class="up">${noBasis?'—':'+'+fmtMXN(it.up)}</div><div class="ar">${noBasis?'carga datos para valuar':'sube el valor del catálogo'}</div></div></div>`).join('');
+}
+
+// ---------- artista ----------
+function paintArtist(d){
+  ARTIST=d; const live=d.source==='spotify_live';
+  document.getElementById('srcDot').className='dot '+(live?'live':'mock');
+  document.getElementById('srcTxt').textContent=live?'SPOTIFY EN VIVO':'DATOS MOCK';
+  document.getElementById('aname').textContent=d.name||'—';
+  document.getElementById('agenres').textContent=(d.genres||[]).slice(0,3).join(' · ')||'—';
+  const av=document.getElementById('avatar');
+  if(d.image) av.innerHTML=`<img src="${d.image}" style="width:100%;height:100%;border-radius:16px;object-fit:cover"/>`;
+  else av.textContent=(d.name||'✶').trim().charAt(0).toUpperCase();
+  // Oyentes y valuación NO se inventan: se llenan SOLO al cargar Spotify for Artists / distribuidora.
+  const note=document.getElementById('liveNote');
+  const spurl=d.spotify_url||(d.id&&d.id!=='mock'?'https://open.spotify.com/artist/'+d.id:'');
+  if(live&&d.limited) note.innerHTML='<span class="ast">✶</span> <b>Spotify EN VIVO</b>: identidad, foto y catálogo reales. La API NO expone los oyentes mensuales → '+(spurl?'<a href="'+spurl+'" target="_blank" style="color:var(--accent)">ábrelo en Spotify ↗</a> y ':'')+'teclea el número en "Oyentes mensuales" para el rating preliminar al instante. Sube el CSV para el valor real.';
+  else if(live) note.textContent='✶ Spotify en vivo con métricas reales.';
+  else note.innerHTML='<span class="ast">✶</span> Modo demo: catálogo y números de ejemplo. Busca un artista o carga tu CSV.';
+  buildSongs(d.catalog); renderTable(); recalc();
+}
+async function fetchArtist(){
+  const q=document.getElementById('q').value.trim();
+  document.getElementById('srcTxt').textContent='consultando…';
+  document.getElementById('catBody').innerHTML='<tr><td colspan="8" class="center" style="padding:26px;color:var(--muted)">Trayendo catálogo en vivo…</td></tr>';
+  try{ const r=await fetch('/api/spotify?q='+encodeURIComponent(q)); paintArtist(await r.json()); }
+  catch(e){ const nm=q||'Artista Demo'; paintArtist({source:'mock',name:nm,followers:300000,popularity:55,genres:['regional mexicano'],catalog:SAMPLE_CATALOG(nm)}); }
+}
+
+// ---------- escenarios ----------
+function setScenario(kind){
+  const L=kind==='limpio';
+  SONGS=SONGS.map(s=>({...s,indautor:L,splitSigned:L||!s.collab,editora:L?(s.editora||'Propia'):s.editora,propia:L,fonoPct:L?100:25}));
+  ['reserva','marca','sacm','productor','compositor'].forEach(id=>document.getElementById(id).checked=L);
+  renderTable(); recalc();
+}
+
+// ---------- cargas ----------
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  return text.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    const out=[]; let cur='',q=false;
+    for(let i=0;i<l.length;i++){const c=l[i];
+      if(c==='"'){q=!q;} else if((c===','||c===';')&&!q){out.push(cur);cur='';} else cur+=c;}
+    out.push(cur); return out.map(x=>x.trim().replace(/^"|"$/g,''));
+  });
+}
+function findCol(h,keys){ for(let i=0;i<h.length;i++){const x=norm(h[i]); if(keys.some(k=>x.includes(k))) return i;} return -1; }
+function handleUpload(kind,input){
+  const file=input.files[0]; if(!file) return;
+  const st=document.getElementById('upStatus');
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(ext!=='csv'){ st.innerHTML=`📎 <b>${file.name}</b> (${ext.toUpperCase()}) recibido. Los exports de SACM/distribuidora suelen venir en ${ext.toUpperCase()}; guárdalo como <b>CSV</b> y vuelve a subirlo (o mándamelo y calibro el parser).`; return; }
+  const reader=new FileReader();
+  reader.onload=e=>{ const rows=parseCSV(e.target.result);
+    if(rows.length<2){ st.textContent='El CSV parece vacío.'; return; }
+    if(kind==='sacm') enrichSACM(rows,st); else if(kind==='spotify') enrichSpotify(rows,st);
+    else enrichDistro(rows,st);
+  };
+  reader.readAsText(file);
+}
+function enrichSACM(rows,st){
+  const h=rows[0]; const ci={t:findCol(h,['titulo','obra','cancion','nombre']),iswc:findCol(h,['iswc']),ipi:findCol(h,['ipi','cae']),pct:findCol(h,['porcent','particip','share'])};
+  if(ci.t<0){ st.textContent='No encontré la columna de título en el CSV de SACM.'; return; }
+  let hits=0;
+  rows.slice(1).forEach(r=>{ const title=norm(r[ci.t]); if(!title) return;
+    const idx=SONGS.findIndex(s=>norm(s.name)===title||norm(s.name).includes(title)||title.includes(norm(s.name)));
+    if(idx<0) return; hits++;
+    if(ci.iswc>=0&&r[ci.iswc]) SONGS[idx].iswc=r[ci.iswc];
+    if(ci.ipi>=0&&r[ci.ipi]) SONGS[idx].ipi=r[ci.ipi];
+    if(ci.pct>=0&&r[ci.pct]){ const p=parseFloat((r[ci.pct]||'').replace(',','.')); if(!isNaN(p)){ SONGS[idx].splitPct=Math.round(p); SONGS[idx].splitSigned=true; } }
+  });
+  renderTable(); recalc();
+  st.innerHTML=`<span class="ast">✶</span> Repertorio SACM: <b>${hits}</b> obra(s) enriquecidas con IPI/ISWC/splits.`;
+}
+function enrichSpotify(rows,st){
+  const h=rows[0].map(x=>(x||'').replace(/^﻿/,''));
+  const cMl=findCol(h,['monthly listeners','monthly listener']), cFol=findCol(h,['follower','seguidor']), cStr=findCol(h,['stream','reproduc']);
+  if(cMl<0){ st.textContent='No encontré la columna "monthly listeners" en el CSV de Spotify for Artists.'; return; }
+  const data=rows.slice(1).filter(r=>r[cMl]&&!isNaN(parseInt(r[cMl])));
+  if(!data.length){ st.textContent='El CSV no trae filas válidas de oyentes.'; return; }
+  const ser=data.map(r=>parseInt(r[cMl])), ml=ser[ser.length-1], peak=Math.max.apply(null,ser);
+  const ago=ser[Math.max(0,ser.length-90)], trend=ago?Math.round((ml-ago)/ago*100):0;
+  TREND=trend/100;
+  const fol=cFol>=0?parseInt(data[data.length-1][cFol]):null;
+  if(fol!=null&&ARTIST) ARTIST.followers=fol;
+  document.getElementById('monthly').value=ml; recalc();
+  const arrow=trend<0?'↓':'↑';
+  st.innerHTML=`<span class="ast">✶</span> <b>Spotify for Artists</b> · ${data.length} días: <b>${fmtN(ml)}</b> oyentes/mes`
+    +` (pico ${fmtN(peak)}) ${fol!=null?'· '+fmtN(fol)+' seguidores ':''}· tendencia 90d <b>${arrow}${Math.abs(trend)}%</b>`
+    +`${trend<0?' — catálogo en declive, banda especulativa ajustada a la baja.':''}`;
+}
+function enrichDistro(rows,st){
+  const h=rows[0].map(x=>(x||'').replace(/^﻿/,''));
+  const cT=findCol(h,['title','titulo']), cE=findCol(h,['earning','ingreso','net revenue','revenue']), cISRC=findCol(h,['isrc']), cM=findCol(h,['sale month','reporting date','date']);
+  if(cT<0||cE<0){ st.textContent='No encontré columnas de título/earnings en el estado de cuenta.'; return; }
+  let total=0; const byTitle={}, earnByNorm={}, isrcByTitle={}, months=new Set();
+  rows.slice(1).forEach(r=>{ const t=(r[cT]||'').trim(); if(!t) return;
+    const e=parseFloat(r[cE])||0; total+=e; byTitle[t]=(byTitle[t]||0)+e; earnByNorm[norm(t)]=(earnByNorm[norm(t)]||0)+e;
+    if(cISRC>=0&&r[cISRC]) isrcByTitle[norm(t)]=r[cISRC];
+    if(cM>=0&&r[cM]) months.add((r[cM]||'').slice(0,7));
+  });
+  const nM=Math.max(months.size,1), annual=total/nM*12;
+  BOTTOMUP_USD=annual;
+  let hits=0;
+  SONGS.forEach(s=>{ const k=norm(s.name);
+    for(const t in isrcByTitle){ const nt=norm(t); if(nt===k||k.includes(nt)||nt.includes(k)){ s.isrc=isrcByTitle[t]; hits++; break; } }
+    for(const t in earnByNorm){ if(t===k||k.includes(t)||t.includes(k)){ s.earn=earnByNorm[t]/nM*12; break; } }
+  });
+  const top=Object.entries(byTitle).sort((a,b)=>b[1]-a[1])[0];
+  renderTable(); recalc();
+  st.innerHTML=`🏦 <b>Estado de cuenta</b> · ${rows.length-1} líneas, ${nM} mes(es) · ingreso real <b>${fmtUSD(total)}</b> → anualizado <b>${fmtUSD(annual)}</b> · ISRC en ${hits} obra(s) · top <b>${top?top[0]:'—'}</b>. <span style="color:var(--accent)">Valuación ahora bottom-up (dinero REAL).</span>`;
+}
+
+fetchArtist();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "_nota": "Copia este archivo como config.json y pega tus llaves de Spotify. Sin esto, la app corre en modo MOCK (demo seguro).",
+  "client_id": "TU_CLIENT_ID_DE_SPOTIFY",
+  "client_secret": "TU_CLIENT_SECRET_DE_SPOTIFY"
+}
